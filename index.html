@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6d9e7">
+<title>Literature Club — Calculadora</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+:root{
+  --ink:#76516b; --pink:#edb2cb; --pink2:#f8dce8; --deep:#bd7197;
+  --paper:#fffafd; --purple:#c7b2d9; --shadow:rgba(111,65,95,.20);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Nunito,Arial,sans-serif;color:var(--ink)}
+body{
+  min-height:100vh; overflow-x:hidden;
+  background:
+    linear-gradient(180deg,rgba(255,249,252,.30),rgba(247,218,233,.48)),
+    url("fondo-club.jpg") center/cover fixed,
+    linear-gradient(135deg,#f8dce8,#d9c7e8);
+}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #a96b91;outline-offset:3px}
+.screen{display:none;min-height:100vh;animation:screenIn .55s ease both}
+.screen.active{display:flex}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Pantalla principal */
+#titleScreen{align-items:center;justify-content:center;padding:28px 18px;position:relative}
+.menu-wrap{width:min(980px,100%);min-height:570px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px}
+.brand{text-align:center;position:relative;padding:35px 10px}
+.brand .small{font-size:12px;letter-spacing:5px;font-weight:800;color:#a56b8c}
+.brand h1{font-family:"Playfair Display",serif;font-size:clamp(48px,8vw,88px);line-height:.95;margin:13px 0 8px;color:#9b5c80;text-shadow:0 3px #fff8,0 9px 24px #9d648533}
+.brand h1 span{display:block;font-size:.48em;letter-spacing:8px;margin-top:13px}
+.brand .subtitle{font-size:14px;letter-spacing:2px;color:#956783}
+.book-mark{font-size:54px;margin:20px auto 5px;filter:drop-shadow(0 5px 8px #9c648833)}
+.menu-panel{width:min(340px,100%);margin:auto;padding:27px 25px;background:rgba(255,250,253,.74);border:1px solid #fff;border-radius:8px;box-shadow:0 18px 55px var(--shadow);backdrop-filter:blur(8px)}
+.menu-title{text-align:center;font-family:"Playfair Display",serif;font-size:23px;margin:0 0 20px;color:#9c6382}
+.menu-btn{display:block;width:100%;border:0;background:transparent;color:#80566f;text-align:left;padding:13px 15px;margin:5px 0;border-radius:4px;font-weight:800;letter-spacing:1px;transition:background .2s,transform .2s,color .2s}
+.menu-btn:hover{background:#f5d6e5;color:#9c557d;transform:translateX(5px)}
+.menu-btn .arrow{display:inline-block;width:23px;color:#c1749a}
+.menu-note{text-align:center;font-size:11px;letter-spacing:1px;color:#a67a96;margin:18px 0 0}
+.version{position:absolute;bottom:14px;right:18px;font-size:10px;color:#956e87;letter-spacing:1px}
+/* Elementos decorativos */
+.float{position:fixed;pointer-events:none;color:#fff9;font-size:30px;animation:drift 7s ease-in-out infinite;z-index:0}
+.f1{top:9%;left:8%}.f2{top:18%;right:9%;animation-delay:1.5s}.f3{bottom:12%;left:12%;animation-delay:3s}
+@keyframes drift{50%{transform:translateY(-18px) rotate(12deg)}}
+/* Calculadora */
+#calcScreen{align-items:center;justify-content:center;padding:24px 16px}
+.calc-layout{width:min(930px,100%);display:grid;grid-template-columns:.85fr 1.15fr;gap:25px;align-items:center}
+.calc-heading{padding:25px}
+.calc-heading .eyebrow{letter-spacing:4px;font-size:11px;font-weight:800;color:#a56b8c}
+.calc-heading h2{font-family:"Playfair Display",serif;font-size:clamp(34px,5vw,54px);line-height:1.05;margin:12px 0;color:#995b7f}
+.calc-heading p{line-height:1.7;color:#805f76}
+.home-btn{margin-top:18px;border:1px solid #d9a9c2;background:#fff9;padding:11px 18px;border-radius:4px;color:#8b5a78;font-weight:800;letter-spacing:1px}
+.home-btn:hover{background:#f6dce8}
+.calculator{background:rgba(255,250,253,.88);backdrop-filter:blur(12px);border:1px solid #fff;border-radius:10px;padding:22px;box-shadow:0 18px 55px var(--shadow)}
+.calc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:11px;letter-spacing:2px;font-weight:800;color:#a36b8b}
+.display{background:linear-gradient(135deg,#f9e6ef,#f1d8e8);border:1px solid #e7c2d6;border-radius:6px;padding:17px 16px;min-height:112px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;overflow:hidden}
+.expression{min-height:22px;font-size:14px;color:#aa8199;overflow-wrap:anywhere}
+.result{font-size:clamp(30px,6vw,43px);font-weight:800;color:#79516c;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}
+.key{height:59px;border:1px solid #f0d5e2;border-radius:6px;background:#fff8fc;color:#80576f;font-size:20px;font-weight:800;box-shadow:0 3px 0 #e9ccda;transition:transform .08s,box-shadow .08s,background .15s}
+.key:hover{background:#fbeaf2}
+.key:active{transform:translateY(3px);box-shadow:none}
+.key.op{background:#f3d5e4;color:#995b7f;border-color:#e9bfd3}
+.key.special{background:#e9deef;color:#80658f;border-color:#d7c7e3}
+.key.equal{background:#c77da0;color:white;border-color:#b66c91;box-shadow:0 3px 0 #a65b80}
+.key.zero{grid-column:span 2}
+.calc-foot{text-align:center;margin-top:13px;font-size:10px;letter-spacing:2px;color:#a77c95}
+/* Ajustes y salida */
+.modal-backdrop{display:none;position:fixed;inset:0;background:#3e263b70;z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{width:min(420px,100%);background:#fffafd;border:1px solid white;border-radius:9px;padding:25px;box-shadow:0 20px 60px #3e263b55;animation:screenIn .25s ease}
+.modal h3{font-family:"Playfair Display",serif;font-size:27px;color:#995b7f;margin:0 0 18px}
+.setting{margin:18px 0}
+.setting label{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:13px;margin-bottom:8px}
+.setting input{width:100%;accent-color:#bd7197}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.modal-actions button{padding:10px 17px;border-radius:4px;border:1px solid #d9b2c8;background:#f8e4ed;color:#85566f;font-weight:800}
+.modal-actions .primary{background:#c77da0;color:white;border-color:#b66c91}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:#fffafd;border:1px solid #e6c4d7;padding:11px 17px;border-radius:5px;box-shadow:0 8px 25px #75415a33;z-index:20;font-size:13px;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* Glitch */
+.glitching{animation:glitch .22s steps(2,end) 1}
+@keyframes glitch{
+  0%{filter:none;transform:translate(0)}
+  20%{filter:hue-rotate(75deg) contrast(1.25);transform:translate(-3px,1px)}
+  40%{filter:saturate(2);transform:translate(3px,-1px)}
+  60%{filter:hue-rotate(-65deg);transform:translate(-2px,0)}
+  80%{filter:contrast(1.5);transform:translate(2px,1px)}
+  100%{filter:none;transform:none}
+}
+body.glitch-mode:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#7d4d8b14 4px 5px);animation:scan 5s linear infinite}
+@keyframes scan{0%,92%,100%{opacity:.18}94%{opacity:.8}96%{opacity:.05}98%{opacity:.55}}
+body.glitch-mode .brand h1{animation:titleFlicker 8s infinite}
+@keyframes titleFlicker{0%,94%,96%,100%{text-shadow:0 3px #fff8,0 9px 24px #9d648533}95%{text-shadow:-3px 0 #a1d9d0,3px 0 #dc83a9}}
+/* Responsive */
+@media(max-width:700px){
+ .menu-wrap{grid-template-columns:1fr;gap:5px;min-height:auto}
+ .brand{padding:22px 5px 8px}
+ .brand h1{font-size:58px}
+ .book-mark{font-size:38px;margin:10px auto}
+ .menu-panel{padding:20px;width:min(360px,100%)}
+ .menu-btn{padding:11px 14px}
+ .calc-layout{grid-template-columns:1fr;gap:8px;max-width:440px}
+ .calc-heading{padding:5px 8px;text-align:center}
+ .calc-heading h2{font-size:34px;margin:6px 0}
+ .calc-heading p{display:none}
+ .home-btn{margin-top:8px}
+ .calculator{padding:16px}
+ .key{height:57px}
+ .version{position:fixed}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body class="glitch-mode">
+<div class="float f1">✿</div><div class="float f2">♡</div><div class="float f3">✧</div>
+
+<main id="titleScreen" class="screen active">
+  <div class="menu-wrap">
+    <section class="brand">
+      <div class="small">BIENVENIDO AL</div>
+      <h1>DOKI DOKI<span>LITERATURE CLUB!</span></h1>
+      <div class="book-mark">📖</div>
+      <div class="subtitle">UNA EXPERIENCIA ENTRE LETRAS Y NÚMEROS</div>
+    </section>
+    <nav class="menu-panel" aria-label="Menú principal">
+      <h2 class="menu-title">Menú principal</h2>
+      <button class="menu-btn" id="playBtn"><span class="arrow">▶</span> JUGAR</button>
+      <button class="menu-btn" id="continueBtn"><span class="arrow">▷</span> CONTINUAR</button>
+      <button class="menu-btn" id="settingsBtn"><span class="arrow">⚙</span> CONFIGURACIÓN</button>
+      <button class="menu-btn" id="exitBtn"><span class="arrow">✕</span> SALIR</button>
+      <p class="menu-note">¿QUÉ HISTORIA ESCRIBIREMOS HOY? ♡</p>
+    </nav>
+  </div>
+  <div class="version">PROYECTO FAN-MADE · VERSIÓN 1.0</div>
+</main>
+
+<main id="calcScreen" class="screen">
+  <div class="calc-layout">
+    <section class="calc-heading">
+      <div class="eyebrow">LITERATURE CLUB PRESENTA</div>
+      <h2>Un pequeño descanso para pensar.</h2>
+      <p>Las palabras pueden crear historias. Los números también tienen algo que contar.</p>
+      <button class="home-btn" id="homeBtn">← VOLVER AL MENÚ</button>
+    </section>
+    <section class="calculator" aria-label="Calculadora">
+      <div class="calc-top"><span>♡ CALCULADORA ♡</span><span>DDLC</span></div>
+      <div class="display" aria-live="polite">
+        <div class="expression" id="expression"></div>
+        <div class="result" id="result">0</div>
+      </div>
+      <div class="keys">
+        <button class="key special" data-action="clear">AC</button>
+        <button class="key special" data-action="delete">DEL</button>
+        <button class="key special" data-action="percent">%</button>
+        <button class="key op" data-op="/">÷</button>
+        <button class="key" data-num="7">7</button><button class="key" data-num="8">8</button><button class="key" data-num="9">9</button><button class="key op" data-op="*">×</button>
+        <button class="key" data-num="4">4</button><button class="key" data-num="5">5</button><button class="key" data-num="6">6</button><button class="key op" data-op="-">−</button>
+        <button class="key" data-num="1">1</button><button class="key" data-num="2">2</button><button class="key" data-num="3">3</button><button class="key op" data-op="+">+</button>
+        <button class="key special" data-action="sign">±</button><button class="key zero" data-num="0">0</button><button class="key" data-action="decimal">.</button>
+        <button class="key equal" style="grid-column:span 4" data-action="equals">=</button>
+      </div>
+      <div class="calc-foot">HECHO CON ♥ EN EL CLUB DE LITERATURA</div>
+    </section>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <h3 id="settingsTitle">Configuración</h3>
+    <div class="setting"><label for="musicVolume">Música ambiental <span id="musicValue">25%</span></label><input id="musicVolume" type="range" min="0" max="100" value="25"></div>
+    <div class="setting"><label for="sfxVolume">Sonidos de botones <span id="sfxValue">55%</span></label><input id="sfxVolume" type="range" min="0" max="100" value="55"></div>
+    <div class="setting"><label for="glitchToggle">Efectos glitch <span id="glitchValue">ACTIVADOS</span></label><input id="glitchToggle" type="checkbox" checked></div>
+    <div class="modal-actions"><button id="closeSettings">VOLVER</button><button class="primary" id="saveSettings">GUARDAR</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="exitModal" role="dialog" aria-modal="true">
+  <div class="modal"><h3>Antes de irte…</h3><p>El club de literatura siempre tendrá un lugar para ti. ♡</p><div class="modal-actions"><button id="stayBtn">QUEDARME</button><button class="primary" id="exitOk">ENTENDIDO</button></div></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* Audio original generado en el navegador: no requiere archivos externos. */
+let audioCtx=null, master=null, musicGain=null, sfxGain=null, musicTimer=null, musicStep=0;
+let musicLevel=.25, sfxLevel=.55, musicOn=true, glitchOn=true;
+function initAudio(){
+  if(!audioCtx){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    audioCtx=new AC();
+    master=audioCtx.createGain(); master.gain.value=.8; master.connect(audioCtx.destination);
+    musicGain=audioCtx.createGain(); musicGain.gain.value=musicLevel; musicGain.connect(master);
+    sfxGain=audioCtx.createGain(); sfxGain.gain.value=sfxLevel; sfxGain.connect(master);
+  }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+}
+function tone(freq,duration=.09,type='sine',volume=.16,when=0,dest=sfxGain){
+  if(!audioCtx||!dest)return;
+  const now=audioCtx.currentTime+when, osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+  osc.type=type; osc.frequency.setValueAtTime(freq,now);
+  gain.gain.setValueAtTime(.0001,now); gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.connect(gain);gain.connect(dest);osc.start(now);osc.stop(now+duration+.03);
+}
+function clickSound(){
+  initAudio(); if(!audioCtx)return;
+  tone(620,.045,'triangle',.11); tone(880,.035,'sine',.045,.025);
+}
+function selectSound(){
+  initAudio(); if(!audioCtx)return;
+  tone(520,.07,'sine',.12);tone(780,.1,'sine',.09,.07);
+}
+function startMusic(){
+  initAudio(); if(!audioCtx||musicTimer||!musicOn)return;
+  /* Pequeña secuencia ambiental original, estilo novela visual. */
+  const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,246.94,329.63,392,329.63,220,293.66,369.99,293.66];
+  musicStep=0;
+  musicTimer=setInterval(()=>{
+    if(!musicOn||!audioCtx)return;
+    const n=notes[musicStep%notes.length];
+    tone(n,1.35,'sine',.035,0,musicGain);
+    tone(n*2,1.05,'triangle',.012,.04,musicGain);
+    if(musicStep%4===0)tone(n/2,2.2,'sine',.022,0,musicGain);
+    musicStep++;
+  },650);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function updateAudioSettings(){
+  if(musicGain)musicGain.gain.setTargetAtTime(musicOn?musicLevel:0,audioCtx.currentTime,.05);
+  if(sfxGain)sfxGain.gain.setTargetAtTime(sfxLevel,audioCtx.currentTime,.05);
+  if(musicOn)startMusic();else stopMusic();
+}
+function toast(message){
+  const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');
+  clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+function glitch(){
+  if(!glitchOn)return;
+  document.body.classList.remove('glitching');void document.body.offsetWidth;
+  document.body.classList.add('glitching');
+  setTimeout(()=>document.body.classList.remove('glitching'),260);
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  glitch();
+}
+function enterCalculator(){
+  initAudio();selectSound();showScreen('calcScreen');startMusic();
+}
+document.getElementById('playBtn').addEventListener('click',enterCalculator);
+document.getElementById('continueBtn').addEventListener('click',()=>{initAudio();selectSound();showScreen('calcScreen');startMusic()});
+document.getElementById('homeBtn').addEventListener('click',()=>{selectSound();showScreen('titleScreen')});
+document.getElementById('settingsBtn').addEventListener('click',()=>{initAudio();clickSound();document.getElementById('settingsModal').classList.add('show')});
+document.getElementById('closeSettings').addEventListener('click',()=>{clickSound();document.getElementById('settingsModal').classList.remove('show')});
+document.getElementById('saveSettings').addEventListener('click',()=>{
+  musicLevel=Number(document.getElementById('musicVolume').value)/100;
+  sfxLevel=Number(document.getElementById('sfxVolume').value)/100;
+  glitchOn=document.getElementById('glitchToggle').checked;
+  document.body.classList.toggle('glitch-mode',glitchOn);
+  updateAudioSettings();clickSound();document.getElementById('settingsModal').classList.remove('show');toast('Configuración guardada ♡');
+});
+document.getElementById('musicVolume').addEventListener('input',e=>document.getElementById('musicValue').textContent=e.target.value+'%');
+document.getElementById('sfxVolume').addEventListener('input',e=>document.getElementById('sfxValue').textContent=e.target.value+'%');
+document.getElementById('glitchToggle').addEventListener('change',e=>document.getElementById('glitchValue').textContent=e.target.checked?'ACTIVADOS':'DESACTIVADOS');
+document.getElementById('exitBtn').addEventListener('click',()=>{initAudio();clickSound();document.getElementById('exitModal').classList.add('show')});
+document.getElementById('stayBtn').addEventListener('click',()=>{clickSound();document.getElementById('exitModal').classList.remove('show')});
+document.getElementById('exitOk').addEventListener('click',()=>{clickSound();document.getElementById('exitModal').classList.remove('show');toast('Puedes cerrar esta pestaña cuando quieras.')});
+
+/* Calculadora */
+const resultEl=document.getElementById('result'), expressionEl=document.getElementById('expression');
+let current='0', stored=null, operator=null, resetNext=false;
+function render(){resultEl.textContent=current;expressionEl.textContent=stored!==null&&operator?`${stored} ${symbol(operator)}`:''}
+function symbol(op){return ({'+':'+','-':'−','*':'×','/':'÷'})[op]||op}
+function numberInput(n){
+ if(current==='Error')clearCalc();
+ if(resetNext){current=n;resetNext=false}
+ else if(current.replace('-','').length<15)current=current==='0'?n:current+n;
+ render();
+}
+function decimalInput(){
+ if(current==='Error')clearCalc();
+ if(resetNext){current='0.';resetNext=false}else if(!current.includes('.'))current+='.';
+ render();
+}
+function chooseOp(op){
+ if(current==='Error')clearCalc();
+ if(operator!==null&&!resetNext)calculate();
+ stored=current;operator=op;resetNext=true;render();
+}
+function calculate(){
+ if(operator===null||stored===null)return;
+ const a=Number(stored),b=Number(current);let r;
+ if(operator==='+')r=a+b;
+ if(operator==='-')r=a-b;
+ if(operator==='*')r=a*b;
+ if(operator==='/')r=b===0?NaN:a/b;
+ current=Number.isFinite(r)?String(Number(r.toPrecision(12))):'Error';
+ stored=null;operator=null;resetNext=true;render();
+}
+function clearCalc(){current='0';stored=null;operator=null;resetNext=false;render()}
+function deleteCalc(){
+ if(current==='Error'||resetNext){current='0';resetNext=false}
+ else{current=current.length>1?current.slice(0,-1):'0';if(current==='-')current='0'}
+ render();
+}
+function percentCalc(){if(current!=='Error'){current=String(Number(current)/100);render()}}
+function signCalc(){if(current!=='0'&&current!=='Error')current=current.startsWith('-')?current.slice(1):'-'+current;render()}
+function handleAction(action){
+ clickSound();
+ if(action==='clear')clearCalc();
+ if(action==='delete')deleteCalc();
+ if(action==='percent')percentCalc();
+ if(action==='decimal')decimalInput();
+ if(action==='sign')signCalc();
+ if(action==='equals')calculate();
+}
+document.querySelectorAll('[data-num]').forEach(b=>b.addEventListener('click',()=>{clickSound();numberInput(b.dataset.num)}));
+document.querySelectorAll('[data-op]').forEach(b=>b.addEventListener('click',()=>{clickSound();chooseOp(b.dataset.op)}));
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action)));
+document.addEventListener('keydown',e=>{
+ if(!document.getElementById('calcScreen').classList.contains('active'))return;
+ if(/^[0-9]$/.test(e.key)){numberInput(e.key);clickSound()}
+ else if(e.key==='.'){decimalInput();clickSound()}
+ else if(['+','-','*','/'].includes(e.key)){chooseOp(e.key);clickSound()}
+ else if(e.key==='Enter'||e.key==='='){e.preventDefault();calculate();clickSound()}
+ else if(e.key==='Backspace'){deleteCalc();clickSound()}
+ else if(e.key==='Escape'){clearCalc();clickSound()}
+});
+render();
+/* Glitches ocasionales, no constantes */
+setInterval(()=>{if(glitchOn&&Math.random()<.24)glitch()},8500);
+</script>
+</body>
+</html>
